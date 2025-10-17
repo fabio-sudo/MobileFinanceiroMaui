@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:microcharts="clr-namespace:Microcharts.Maui;assembly=Microcharts.Maui"
+             xmlns:toolkit="clr-namespace:CommunityToolkit.Maui.Behaviors;assembly=CommunityToolkit.Maui"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             x:Class="MauiFinanceApp.Views.AnalisePage"
+             Title="Análise"
+             BackgroundColor="#1F1F1F">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary Source="/Resources/Styles/DarkTheme.xaml"/>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ContentPage.Behaviors>
+        <toolkit:StatusBarBehavior StatusBarColor="{StaticResource PrimaryColor}" StatusBarStyle="LightContent" />
+    </ContentPage.Behaviors>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Filtros -->
+            <HorizontalStackLayout Spacing="10">
+                <Picker x:Name="filtroPicker"
+                    TextColor="White"
+                    Title="Período"
+                    WidthRequest="130"
+                    SelectedIndexChanged="FiltroChanged">
+                    <Picker.Items>
+                        <x:String>Dia</x:String>
+                        <x:String>Mês</x:String>
+                        <x:String>Ano</x:String>
+                    </Picker.Items>
+                </Picker>
+
+                <DatePicker x:Name="dataFiltro"
+                        TextColor="White"
+                        Date="{x:Static sys:DateTime.Today}"
+                        DateSelected="FiltroChanged" />
+
+                <Button Text="Limpar"
+                    Clicked="LimparFiltro_Clicked"
+                    BackgroundColor="Gray"
+                    TextColor="White"
+                    CornerRadius="8"/>
+            </HorizontalStackLayout>
+
+            <!-- Gráfico de Pizza -->
+            <Label Text="Distribuição Entradas x Saídas"
+               FontSize="20"
+               FontAttributes="Bold"
+               TextColor="White" />
+            <microcharts:ChartView x:Name="pizzaChartView"
+                               HeightRequest="200"
+                               BackgroundColor="{StaticResource PrimaryColor}" />
+
+
+            <!-- Gráfico de colunas horizontal -->
+            <Label Text="Histórico por Período"
+       FontSize="20"
+       FontAttributes="Bold"
+       TextColor="White" />
+            <microcharts:ChartView x:Name="linhaChartView"
+                       HeightRequest="250"
+                       BackgroundColor="{StaticResource PrimaryColor}" />
+
+
+            <!-- Histórico -->
+            <Label Text="Histórico"
+               FontSize="20"
+               FontAttributes="Bold"
+               TextColor="White" />
+            <CollectionView x:Name="historicoView">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <HorizontalStackLayout Spacing="10">
+                            <Label Text="{Binding Mes}" 
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                            <Label Text="{Binding Tipo}"
+                               TextColor="LightGray"
+                               FontAttributes="Italic" />
+                            <Label Text="{Binding Total, StringFormat='R$ {0:F2}'}" 
+                               TextColor="WhiteSmoke" />
+                        </HorizontalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Button Text="Exportar JSON"
+                Clicked="ExportarJson_Clicked"
+                BackgroundColor="DarkOrange"
+                TextColor="White"
+                CornerRadius="8" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+    
+</ContentPage>

@@ -1,0 +1,151 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:MauiFinanceApp.ViewModels"
+             xmlns:converters="clr-namespace:MauiFinanceApp.Converters"
+             xmlns:behaviors="clr-namespace:MauiFinanceApp.Behaviors"
+             xmlns:toolkit="clr-namespace:CommunityToolkit.Maui.Behaviors;assembly=CommunityToolkit.Maui"
+             xmlns:skia="clr-namespace:SkiaSharp.Extended.UI.Controls;assembly=SkiaSharp.Extended.UI"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             x:Class="MauiFinanceApp.Views.FinanceiroPage"
+             Title="Finanças"             
+             BackgroundColor="#1f1f1f">
+
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary Source="/Resources/Styles/DarkTheme.xaml"/>
+            <converters:CorTransacaoConverter x:Key="CorSaldoConverter" />
+            <converters:CorTransacaoConverter x:Key="CorTransacaoConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+
+    <ContentPage.Behaviors>
+        <toolkit:StatusBarBehavior StatusBarColor="{StaticResource PrimaryColor}" StatusBarStyle="LightContent" />
+    </ContentPage.Behaviors>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <!-- Animação --><!--
+            <skia:SKLottieView
+                x:Name="lottie"
+                Source="analytics.json"
+                SemanticProperties.Description="Controle Financeiro"
+                HeightRequest="100"
+                WidthRequest="100"
+                RepeatCount="3"
+                HorizontalOptions="Center"/>-->
+
+            <!-- Painel de Totais -->
+            <Frame CornerRadius="8" HasShadow="True">
+                <Grid ColumnDefinitions="*,*,*">
+                    <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center">
+                        <Label Text="Entradas" FontAttributes="Bold" TextColor="White"/>
+                        <Label Text="{Binding TotalEntradas, StringFormat='R$ {0:F2}'}"
+                               TextColor="{StaticResource EntradaColor}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
+                        <Label Text="Saídas" FontAttributes="Bold" TextColor="White"/>
+                        <Label Text="{Binding TotalSaidas, StringFormat='R$ {0:F2}'}"
+                               TextColor="{StaticResource SaidaColor}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center">
+                        <Label Text="Saldo" FontAttributes="Bold" TextColor="White"/>
+                        <Label Text="{Binding Saldo, StringFormat='R$ {0:F2}'}"
+                               TextColor="{Binding Saldo, Converter={StaticResource CorSaldoConverter}}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Frame>
+
+            <!-- Filtros -->
+            <HorizontalStackLayout Spacing="10">
+                <Picker x:Name="filtroPicker"
+                        SelectedItem="M"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        Title="Filtrar por"
+                        WidthRequest="150"
+                        SelectedIndexChanged="FiltroChanged">
+                    <Picker.Items>
+                        <x:String>Dia</x:String>
+                        <x:String>Mês</x:String>
+                        <x:String>Ano</x:String>
+                    </Picker.Items>
+                </Picker>
+
+                <DatePicker x:Name="dataFiltro"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            Date="{x:Static sys:DateTime.Today}"
+                            DateSelected="FiltroChanged" />
+
+                <Button Text="Limpar Filtro"
+                        Clicked="LimparFiltro_Clicked"
+                        BackgroundColor="Gray"
+                        TextColor="White"
+                        CornerRadius="8"/>
+            </HorizontalStackLayout>
+
+            <!-- Entrada de dados -->
+            <Label Text="Descrição" TextColor="White"/>
+            <Entry Text="{Binding Descricao}" Placeholder="Ex: Salário" />
+
+            <Label Text="Valor R$" TextColor="White"/>
+            <Entry Text="{Binding Valor}" Keyboard="Numeric" Placeholder="0.00" >
+                <Entry.Behaviors>
+                    <behaviors:CurrencyBehavior />
+                </Entry.Behaviors>
+            </Entry>
+
+            <HorizontalStackLayout Spacing="10">
+                <Button Text="Entrada" Command="{Binding AdicionarEntradaCommand}" 
+                        BackgroundColor="{StaticResource EntradaColor}" />
+                <Button Text="Saída" Command="{Binding AdicionarSaidaCommand}" 
+                        BackgroundColor="{StaticResource SaidaColor}" />
+                <Button x:Name="btnLimpar" Text="Limpar"
+                        TextColor="White"
+                        FontAttributes="None"
+                        BackgroundColor="Tomato" Clicked="btnLimpar_Clicked"/>
+            </HorizontalStackLayout>
+
+            <!-- Lista de transações -->
+            <CollectionView x:Name="historicoView" ItemsSource="{Binding Transacoes}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <SwipeView>
+                            <SwipeView.RightItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Excluir" 
+                                               BackgroundColor="Red" 
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:FinanceiroViewModel}}, Path=ExcluirCommand}" 
+                                               CommandParameter="{Binding}" />
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <Frame CornerRadius="8" HasShadow="True"
+                                   BackgroundColor="{Binding Tipo, Converter={StaticResource CorTransacaoConverter}}">
+                                <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
+                                    <Label Grid.Row="0" Grid.Column="0" 
+                                           Text="{Binding Descricao}" FontAttributes="Bold"
+                                           TextColor="Bisque"/>
+                                    <Label Grid.Row="1" Grid.Column="0" 
+                                           Text="{Binding Data, StringFormat='{0:dd/MM/yyyy HH:mm}'}"
+                                           FontSize="12" FontAttributes="Bold" TextColor="White"/>
+                                    <Label Grid.Row="0" Grid.Column="1" Grid.RowSpan="2"
+                                           Text="{Binding ValorFormatado}"
+                                           TextColor="WhiteSmoke"
+                                           FontAttributes="Bold"
+                                           HorizontalOptions="End" VerticalOptions="Center" />
+                                </Grid>
+                            </Frame>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
